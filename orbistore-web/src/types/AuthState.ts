@@ -1,8 +1,8 @@
-import { User } from "./User";
+import type { User } from "./User";
 
 export interface AuthState {
   user: User | null;
-  token: string | null;
   loading: boolean;
   error: string | null;
+  sessionStatus: "idle" | "loading" | "ready" | "error";
 }

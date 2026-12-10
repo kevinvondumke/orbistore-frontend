@@ -1,25 +1,7 @@
-# ORBISTORE
+# Orbistore frontend
 
-Orbistore is a full-stack e-commerce application built with the MERN stack and Stripe.
-It includes a customer storefront, secure checkout, and an admin dashboard for managing products and orders.
+Frontend development shell for the Orbistore backend-led project.
 
-## Teck Stack
+Implemented: login, registration, cookie session restoration, logout, and basic responsive forms. Storefront, checkout, and admin screens are pending.
 
-Frontend
-- React.js
-- React Router
-- Redux
-- Stripe
-- Tailwind CSS
-- Axios
-
-Features
-- Product browsing, search, filters.
-- Product detail pages.
-- Cart + Checkout.
-- Stripe payment flow.
-- User accounts + order history.
-- Admin product management.
-- Admin order management.
-- Secure authentication.
-- Fully responsive UI.
+See [setup, checks, and deployment notes](orbistore-web/README.md).

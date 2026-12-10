@@ -1,6 +1,9 @@
 export interface User {
-  _id: string;
+  id: string;
   name: string;
   email: string;
-  role: string;
+  role: "shopper" | "merchant" | "admin";
+  tenantId: string | null;
+  tenantRole: "owner" | "manager" | "staff" | null;
+  avatarUrl?: string;
 }

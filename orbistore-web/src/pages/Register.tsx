@@ -2,7 +2,7 @@ import React from "react";
 import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { signup } from "../features/auth/auth.service";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 
 function Register() {
   const dispatch = useAppDispatch();
@@ -24,7 +24,7 @@ function Register() {
   };
 
   if (user) {
-    return <Navigate to="/" />;
+    return <Navigate to="/" replace />;
   }
 
   return (
@@ -33,7 +33,10 @@ function Register() {
       <div className="page-group">
         <h2>Get Started with Orbistore</h2>
         <form onSubmit={handleSubmit}>
+          <label htmlFor="register-name">Name</label>
           <input
+            id="register-name"
+            autoComplete="name"
             type="text"
             name="name"
             placeholder="Name"
@@ -41,7 +44,10 @@ function Register() {
             onChange={handleChange}
             required
           />
+          <label htmlFor="register-email">Email</label>
           <input
+            id="register-email"
+            autoComplete="username"
             type="email"
             name="email"
             placeholder="Email"
@@ -49,7 +55,10 @@ function Register() {
             onChange={handleChange}
             required
           />
+          <label htmlFor="register-password">Password</label>
           <input
+            id="register-password"
+            autoComplete="new-password"
             type="password"
             name="password"
             placeholder="Password"
@@ -62,8 +71,9 @@ function Register() {
             {loading ? "Loading..." : "Register"}
           </button>
 
-          {error && <p style={{ color: "red" }}>{error}</p>}
+          {error && <p role="alert">{error}</p>}
         </form>
+        <Link to="/login">Already have an account? Sign in</Link>
       </div>
     </div>
   );

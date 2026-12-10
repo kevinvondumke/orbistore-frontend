@@ -1,5 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios, { AxiosError } from "axios";
+import api from "../../api/axios";
+import { apiErrorMessage } from "../../api/errors";
+import type { Order, OrderInput, PaymentIntentResponse } from "../../types/Order";
 import { OrderState } from "../../types/OrderState";
 
 const initialState: OrderState = {
@@ -11,14 +13,13 @@ const initialState: OrderState = {
 // CREATE ORDER
 export const createOrder = createAsyncThunk(
   "orders/createOrder",
-  async (data: { items: string[]; total: number }, thunkAPI) => {
+  async (data: OrderInput, thunkAPI) => {
     try {
-      const response = await axios.post("/orders", data);
+      const response = await api.post<Order>("/orders", data);
       return response.data;
     } catch (error) {
-      const axiosError = error as AxiosError<{ message: string }>;
       return thunkAPI.rejectWithValue(
-        axiosError.response?.data?.message || "Order creation failed",
+        apiErrorMessage(error, "Order creation failed"),
       );
     }
   },
@@ -29,12 +30,11 @@ export const createPaymentIntent = createAsyncThunk(
   "orders/createPaymentIntent",
   async (orderId: string, thunkAPI) => {
     try {
-      const response = await axios.post("/payments/create-intent", { orderId });
+      const response = await api.post<PaymentIntentResponse>("/payments/create-intent", { orderId });
       return response.data;
     } catch (error) {
-      const axiosError = error as AxiosError<{ message: string }>;
       return thunkAPI.rejectWithValue(
-        axiosError.response?.data?.message || "Payment Intent creation failed",
+        apiErrorMessage(error, "Payment Intent creation failed"),
       );
     }
   },

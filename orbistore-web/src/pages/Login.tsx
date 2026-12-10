@@ -2,7 +2,7 @@ import React from "react";
 import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { login } from "../features/auth/auth.service";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import OrbistoreIcon from "../assets/SVG/orbistore-logo-02.svg";
 
 function Login() {
@@ -24,7 +24,7 @@ function Login() {
   };
 
   if (user) {
-    return <Navigate to="/" />;
+    return <Navigate to="/" replace />;
   }
 
   return (
@@ -47,7 +47,10 @@ function Login() {
             <h2>Log into Orbistore</h2>
             <form onSubmit={handleSubmit}>
               <div>
+                <label htmlFor="login-email">Email</label>
                 <input
+                  id="login-email"
+                  autoComplete="username"
                   type="email"
                   name="email"
                   placeholder="Email"
@@ -57,7 +60,10 @@ function Login() {
                 />
               </div>
               <div>
+                <label htmlFor="login-password">Password</label>
                 <input
+                  id="login-password"
+                  autoComplete="current-password"
                   type="password"
                   name="password"
                   placeholder="Password"
@@ -73,15 +79,15 @@ function Login() {
                 </button>
               </div>
 
-              {error && <p style={{ color: "red" }}>{error}</p>}
+              {error && <p role="alert">{error}</p>}
             </form>
 
             <div className="options-btn">
               <div>
-                <button className="opt-btn" type="button">Forgot Password?</button>
+                <span>Password recovery is not available yet.</span>
               </div>
               <div>
-                <button className="opt-btn" type="button">Create Account</button>
+                <Link className="opt-btn" to="/signup">Create account</Link>
               </div>
             </div>
           </div>

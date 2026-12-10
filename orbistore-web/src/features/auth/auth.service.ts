@@ -1,94 +1,80 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { AxiosError } from "axios";
+import { isAxiosError } from "axios";
 import api from "../../api/axios";
-import { AuthState } from "../../types/AuthState";
+import { apiErrorMessage } from "../../api/errors";
+import type { AuthState } from "../../types/AuthState";
+import type { User } from "../../types/User";
 
-// INITIAL STATE
+type AuthResponse = { user: User };
+type Credentials = { email: string; password: string };
+type RejectConfig = { rejectValue: string };
+
 const initialState: AuthState = {
-  user: null,
-  token: null,
-  loading: false,
-  error: null,
+  user: null, loading: false, error: null, sessionStatus: "idle",
 };
 
-// LOGIN ACTION THUNK
-export const login = createAsyncThunk(
-  "auth/login",
-  async (credentials: { email: string; password: string }, thunkAPI) => {
-    try {
-      const res = await api.post("/auth/login", credentials);
-      return res.data;
-    } catch (error: unknown) {
-      const axiosError = error as AxiosError<{ message: string }>;
-      return thunkAPI.rejectWithValue(
-        axiosError.response?.data?.message || "Login failed",
-      );
-    }
+export const login = createAsyncThunk<AuthResponse, Credentials, RejectConfig>(
+  "auth/login", async (credentials, { rejectWithValue }) => {
+    try { return (await api.post<AuthResponse>("/auth/login", credentials)).data; }
+    catch (error) { return rejectWithValue(apiErrorMessage(error, "Login failed")); }
   },
 );
 
-// SIGN UP ACTION THUNK
-export const signup = createAsyncThunk(
-  "auth/signup",
-  async (data: { name: string; email: string; password: string }, thunkAPI) => {
-    try {
-      const res = await api.post("/auth/signup", data);
-      return res.data;
-    } catch (error: unknown) {
-      const axiosError = error as AxiosError<{ message: string }>;
-      return thunkAPI.rejectWithValue(
-        axiosError.response?.data?.message || "Sign up failed",
-      );
-    }
+export const signup = createAsyncThunk<AuthResponse, Credentials & { name: string }, RejectConfig>(
+  "auth/signup", async (data, { rejectWithValue }) => {
+    try { return (await api.post<AuthResponse>("/auth/register", data)).data; }
+    catch (error) { return rejectWithValue(apiErrorMessage(error, "Sign up failed")); }
   },
 );
 
-// AUTH SLICE DEF
+export const restoreSession = createAsyncThunk<AuthResponse | null, void, {
+  rejectValue: string; state: { auth: AuthState };
+}>("auth/restoreSession", async (_, { rejectWithValue }) => {
+  try { return (await api.get<AuthResponse>("/auth/me")).data; }
+  catch (error) {
+    if (isAxiosError(error) && error.response?.status === 401) return null;
+    return rejectWithValue(apiErrorMessage(error, "Unable to check your session. Please retry."));
+  }
+}, { condition: (_, { getState }) => getState().auth.sessionStatus !== "loading" });
+
+// The server clears the HttpOnly cookie; reducers only update local state.
+export const logout = createAsyncThunk<void, void, RejectConfig>(
+  "auth/logout", async (_, { rejectWithValue }) => {
+    try { await api.post("/auth/logout"); }
+    catch (error) { return rejectWithValue(apiErrorMessage(error, "Logout failed. Please retry.")); }
+  },
+);
+
 const authSlice = createSlice({
-  name: "auth",
-  initialState,
+  name: "auth", initialState,
   reducers: {
-    // LOGOUT ACTION
-    logout(state) {
-      state.user = null;
-      state.token = null;
-      localStorage.removeItem("token");
-    },
+    clearSession(state) { state.user = null; },
   },
-  extraReducers: (builder) => {
+  extraReducers: builder => {
+    for (const action of [login, signup]) {
+      builder.addCase(action.pending, state => { state.loading = true; state.error = null; });
+      builder.addCase(action.fulfilled, (state, action) => {
+        state.loading = false; state.user = action.payload.user; state.sessionStatus = "ready";
+      });
+      builder.addCase(action.rejected, (state, action) => {
+        state.loading = false; state.error = action.payload ?? "Authentication failed";
+      });
+    }
     builder
-      // SIGN IN CASE
-      .addCase(login.pending, (state) => {
-        state.loading = true;
-        state.error = null;
+      .addCase(restoreSession.pending, state => { state.sessionStatus = "loading"; state.error = null; })
+      .addCase(restoreSession.fulfilled, (state, action) => {
+        state.user = action.payload?.user ?? null; state.sessionStatus = "ready";
       })
-      .addCase(login.fulfilled, (state, action) => {
-        state.loading = false;
-        state.user = action.payload.user;
-        state.token = action.payload.token;
-        localStorage.setItem("token", action.payload.token);
+      .addCase(restoreSession.rejected, (state, action) => {
+        state.sessionStatus = "error"; state.error = action.payload ?? "Session check failed";
       })
-      .addCase(login.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload as string;
-      })
-      // SIGN UP CASE
-      .addCase(signup.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(signup.fulfilled, (state, action) => {
-        state.loading = false;
-        state.user = action.payload.user;
-        state.token = action.payload.token;
-        localStorage.setItem("token", action.payload.token);
-      })
-      .addCase(signup.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload as string;
+      .addCase(logout.pending, state => { state.loading = true; state.error = null; })
+      .addCase(logout.fulfilled, state => { state.loading = false; state.user = null; })
+      .addCase(logout.rejected, (state, action) => {
+        state.loading = false; state.error = action.payload ?? "Logout failed";
       });
   },
 });
 
-export const { logout } = authSlice.actions;
+export const { clearSession } = authSlice.actions;
 export default authSlice.reducer;

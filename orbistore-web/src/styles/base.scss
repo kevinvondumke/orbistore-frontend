@@ -1,11 +1,11 @@
 .base-wrapper {
-  padding: 8rem!important;
-  height: 100vh;
+  padding: clamp(1rem, 5vw, 5rem);
+  min-height: 100vh;
 }
 .base-group {
   display: grid;
-  grid-template-columns: auto auto;
-  height: -webkit-fill-available;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 70vh;
 }
 .left-group {
   background-color: #ffffff;
@@ -40,7 +40,21 @@
   border-radius: 5px;
   margin-bottom: 1rem;
   padding: 0.5rem;
-  outline: none;
+}
+
+img { max-width: 100%; height: auto; }
+:focus-visible { outline: 3px solid #f5b700; outline-offset: 3px; }
+.right-group label, .options-btn { color: white; }
+.options-btn a { display: inline-block; padding: 0.75rem; color: white; text-align: center; }
+.page-container { max-width: 32rem; margin: 2rem auto; padding: 1rem; }
+.page-container form { display: grid; gap: 0.75rem; }
+.page-container input, .page-container button { padding: 0.75rem; }
+[role="alert"] { padding: 0.75rem; color: #8a1111; background: #fff0f0; }
+@media (max-width: 640px) {
+  .base-group { grid-template-columns: minmax(0, 1fr); }
+  .left-group { padding: 1.5rem; border-radius: 10px 10px 0 0; }
+  .right-group { padding: 1rem; border-radius: 0 0 10px 10px; }
+  .options-btn { grid-template-columns: 1fr; }
 }
 .right-group button {
   width: 100%;

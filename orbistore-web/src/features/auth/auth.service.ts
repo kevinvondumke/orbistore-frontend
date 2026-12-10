@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios, { AxiosError } from "axios";
+import { AxiosError } from "axios";
+import api from "../../api/axios";
 import { AuthState } from "../../types/AuthState";
 
 // INITIAL STATE
@@ -15,7 +16,7 @@ export const login = createAsyncThunk(
   "auth/login",
   async (credentials: { email: string; password: string }, thunkAPI) => {
     try {
-      const res = await axios.post("/auth/login", credentials);
+      const res = await api.post("/auth/login", credentials);
       return res.data;
     } catch (error: unknown) {
       const axiosError = error as AxiosError<{ message: string }>;
@@ -31,7 +32,7 @@ export const signup = createAsyncThunk(
   "auth/signup",
   async (data: { name: string; email: string; password: string }, thunkAPI) => {
     try {
-      const res = await axios.post("/auth/signup", data);
+      const res = await api.post("/auth/signup", data);
       return res.data;
     } catch (error: unknown) {
       const axiosError = error as AxiosError<{ message: string }>;
